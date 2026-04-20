@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 import librosa
 import numpy as np
@@ -5,6 +6,8 @@ import joblib
 from sklearn.preprocessing import LabelEncoder
 from sklearn.ensemble import RandomForestClassifier
 
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # FEATURE EXTRACTION FUNCTION
 def extract_features(path):
@@ -31,11 +34,10 @@ def extract_features(path):
         return None
 
 
-
 # LOAD AND FIX DATASET
-df = pd.read_excel("D:\java codes\my first project\mood detect\musicmood.xlsx")
+df = pd.read_excel(r"D:\java codes\my first project\mood detect\musicmood.xlsx")
 
-# Fix Windows paths (important!)
+# Fix Windows paths
 df["path"] = df["path"].apply(lambda x: x.replace("\\", "/"))
 
 X = []
@@ -63,15 +65,18 @@ label_encoder = LabelEncoder()
 y_encoded = label_encoder.fit_transform(y)
 
 # TRAIN MODEL
-
-model = RandomForestClassifier(n_estimators=200)
+model = RandomForestClassifier(n_estimators=200, random_state=42)
 model.fit(X, y_encoded)
 
 print("\nTraining complete!")
 
 # SAVE MODEL + ENCODER
+model_path = os.path.join(BASE_DIR, "mood_model.pkl")
+encoder_path = os.path.join(BASE_DIR, "label_encoder.pkl")
 
-joblib.dump(model, "mood_model.pkl")
-joblib.dump(label_encoder, "label_encoder.pkl")
+joblib.dump(model, model_path)
+joblib.dump(label_encoder, encoder_path)
 
 print("\nSaved mood_model.pkl and label_encoder.pkl successfully!")
+print("Model saved at:", model_path)
+print("Encoder saved at:", encoder_path)
